@@ -43,6 +43,9 @@ _REPO_OVERRIDABLE_SUFFIX_SECTIONS = frozenset({"language_extension_map_org"})
 # Protect generic provider connection locations and credentials in every section,
 # using the exceptions above only for documented repository preferences.
 REPO_HOST_ONLY_KEYS_BY_SECTION = {
+    # The harness command runs on the host with the provider key; only the host picks it, its
+    # working directory, its environment and its extra arguments.
+    "pi_harness": frozenset({"command", "workspace", "environment_passthrough", "extra_args"}),
     "aws": frozenset({"aws_access_key_id", "aws_region_name"}),
     # Keep api_base, api_type and api_version host-controlled, matching the comment-argument filter.
     "azure_ad": frozenset({"api_base"}),
@@ -135,6 +138,7 @@ REPO_HOST_ONLY_KEYS_BY_SECTION = {
     # custom_comment_footer is operator text published under the bot's comments, so a
     # repository or comment must not be able to rewrite or remove it.
     "config": frozenset({
+        "ai_handler",
         "bot_display_name",
         "custom_comment_footer",
         "extra_config_url",
@@ -203,8 +207,13 @@ def should_skip_config_key(section: str, key: str, skip_keys=()) -> bool:
 # repository path to the model provider. litellm.turn_off_message_logging sets a LiteLLM process
 # global, so one comment would silence callbacks for every later request on the server.
 CLI_HOST_ONLY_KEYS_BY_SECTION = {
+    # A comment must not pick what runs on the host, what it may run or how long and how hard it runs.
+    "pi_harness": frozenset({
+        "command", "workspace", "environment_passthrough", "extra_args", "tools", "thinking", "timeout_seconds",
+    }),
     "config": frozenset({
         "add_user_to_requests",
+        "ai_handler",
         "branch_issue_regex",
         "ai_timeout",
         "enable_custom_labels",

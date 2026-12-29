@@ -33,6 +33,7 @@ See [Configuration options](../usage-guide/configuration_options.md#global-confi
 | --- | --- | --- |
 | `model` | "gpt-6.1-sol" |  |
 | `fallback_models` | ["gpt-6-luna"] |  |
+| `ai_handler` | "litellm" | host-only. "litellm" (one chat completion), "pi_harness" (a pi coding-agent run in the checkout, see pi_harness_review.md), "openai" or "langchain". |
 
 **CLI**
 
@@ -698,3 +699,20 @@ See [Push outputs](../usage-guide/push_outputs.md#configuration).
 | `telegram_bot_token` | "" | used by the "telegram" channel; kept in the fixed api.telegram.org URL path |
 | `telegram_chat_id` | "" | used by the "telegram" channel as sendMessage's destination chat |
 | `teams_webhook_url` | "" | used by the "teams" channel: Teams Workflows webhook URL. Must be an absolute https:// URL |
+
+
+## `[pi_harness]` — config.ai_handler = "pi_harness" {#pi_harness-config.ai_handler = "pi_harness"}
+
+See [Harness review](../usage-guide/pi_harness_review.md#configuration).
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `command` | "pi" | host-only. The pi coding agent executable: a name on PATH or an absolute path. |
+| `workspace` | "" | host-only. Directory the harness explores; empty uses $GITHUB_WORKSPACE, then the current directory. |
+| `tools` | ["read", "grep", "find", "ls", "bash"] | pi tools the model may call; drop "bash" for a read-only run. |
+| `thinking` | "medium" | pi thinking level: off, minimal, low, medium, high, xhigh or max. |
+| `timeout_seconds` | 1500 | Limit of one harness run; over it, the next of config.fallback_models runs. |
+| `load_context_files` | true | Let pi read the repository's AGENTS.md and CLAUDE.md as instructions. |
+| `environment_passthrough` | [] | host-only. Extra environment variable names handed to the harness (see pi_harness_review.md). |
+| `extra_args` | [] | host-only. Extra pi command-line arguments, appended as given. |
+| `instructions` | """You run inside a coding-agent harness. The repository of this pull request is checked out at the pull request's head commit in your working directory; the review request carries the diff, the checkout gives you everything around it. ...""" | Appended to every system prompt the harness receives. |

@@ -107,6 +107,9 @@ COMMENT_OVERRIDABLE_KEYS = {
     "pinecone": frozenset({
         "cloud", "region",
     }),
+    "pi_harness": frozenset({
+        "instructions", "load_context_files",
+    }),
     "pr_add_docs": frozenset({
         "docs_style", "extra_instructions", "use_repo_context",
     }),

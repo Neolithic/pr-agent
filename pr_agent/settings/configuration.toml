@@ -8,6 +8,7 @@ bot_display_name="PR-Agent" # product name shown in user-visible PR comments; ho
 # models
 model="gpt-6.1-sol"
 fallback_models=["gpt-6-luna"]
+ai_handler="litellm" # host-only. "litellm" (one chat completion), "pi_harness" (a pi coding-agent run in the checkout, see pi_harness_review.md), "openai" or "langchain".
 #model_reasoning="gpt-6.1-sol" # unused: it served /improve's self-reflection, and /improve now runs /review
 # Leave model_weak unset with the shipped fallbacks: Luna would retry Luna, not a distinct model.
 #model_weak="gpt-6-luna" # optional, a weaker model to use for some easier tasks
@@ -656,3 +657,20 @@ slack_webhook_url = "" # used by the "slack" channel: a Slack Incoming Webhook U
 telegram_bot_token = "" # used by the "telegram" channel; kept in the fixed api.telegram.org URL path
 telegram_chat_id = "" # used by the "telegram" channel as sendMessage's destination chat
 teams_webhook_url = "" # used by the "teams" channel: Teams Workflows webhook URL. Must be an absolute https:// URL
+
+[pi_harness] # config.ai_handler = "pi_harness" #
+command = "pi" # host-only. The pi coding agent executable: a name on PATH or an absolute path.
+workspace = "" # host-only. Directory the harness explores; empty uses $GITHUB_WORKSPACE, then the current directory.
+tools = ["read", "grep", "find", "ls", "bash"] # pi tools the model may call; drop "bash" for a read-only run.
+thinking = "medium" # pi thinking level: off, minimal, low, medium, high, xhigh or max.
+timeout_seconds = 1500 # Limit of one harness run; over it, the next of config.fallback_models runs.
+load_context_files = true # Let pi read the repository's AGENTS.md and CLAUDE.md as instructions.
+environment_passthrough = [] # host-only. Extra environment variable names handed to the harness (see pi_harness_review.md).
+extra_args = [] # host-only. Extra pi command-line arguments, appended as given.
+instructions = """
+You run inside a coding-agent harness. The repository of this pull request is checked out at the pull request's head commit in your working directory; the review request carries the diff, the checkout gives you everything around it.
+Before you report an issue, read the changed files where it matters, follow the callers and callees of changed functions (grep for their names), read the tests that cover them, and use git log or git blame when history explains a change. Report an issue only when the code you read confirms it: an issue that the surrounding code rules out is not reported.
+Do not modify files, do not install packages, do not use the network, and do not run the test suite unless it finishes in seconds.
+Line numbers in your answer follow the numbering of the diff in the review request, not any other numbering.
+Your final message contains only the answer in the requested format, with no text before or after it.
+""" # Appended to every system prompt the harness receives.
