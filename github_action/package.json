@@ -1,0 +1,9 @@
+{
+  "name": "pr-agent-github-action-harness",
+  "private": true,
+  "description": "The coding-agent harness the GitHub Action image installs for config.ai_handler = \"pi_harness\".",
+  "license": "MIT",
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.4.0"
+  }
+}

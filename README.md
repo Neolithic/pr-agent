@@ -48,6 +48,16 @@ The Original Open-Source PR Reviewer
 PR-Agent is an open-source, AI-powered code review agent and a community-maintained legacy project of Qodo. It is distinct from Qodo's primary AI code review offering, which provides a feature-rich, context-aware experience. Qodo offers a free version for open-source projects and integrates seamlessly with GitHub, GitLab, Bitbucket, and Azure DevOps for high-quality automated reviews.
 
 
+## This fork: review with a coding-agent harness
+
+This repository is Neolithic's fork of [PR-Agent](https://github.com/The-PR-Agent/pr-agent). It adds
+`config.ai_handler = "pi_harness"`: instead of one chat completion over the diff, a
+[pi coding agent](https://github.com/earendil-works/pi) runs inside the checked-out repository with the
+review prompt and the diff, reads the code around the change, and returns the same YAML review.
+PR-Agent's diff packing, schema validation, inline comments and fallback models stay as they are.
+See [Harness review](docs/docs/usage-guide/pi_harness_review.md) for the flow, the configuration and
+a workflow example. `Dockerfile.github_action` builds the action image with pi; `action.yaml` points at it.
+
 ## Sponsors
 
 PR-Agent is a community-maintained open-source project, with its ongoing development supported by our sponsors. If you'd like to support the project, consider [becoming a sponsor](https://github.com/sponsors/naorpeled).

@@ -98,6 +98,7 @@ SECTION_DOCS = {
     "pr_help_docs": ("Help Docs", "../commands/help_docs.md#configuration-options"),
     "github": ("GitHub", "../installation/github.md#run-as-a-github-app"),
     "github_action_config": ("GitHub Actions", "../usage-guide/automations_and_usage.md#github-action"),
+    "pi_harness": ("Harness review", "../usage-guide/pi_harness_review.md#configuration"),
     "github_app": ("GitHub App", "../usage-guide/automations_and_usage.md#github-app"),
     "gitlab": ("GitLab", "../usage-guide/automations_and_usage.md#gitlab-webhook"),
     "gitea": ("Gitea", "../usage-guide/automations_and_usage.md#gitea-webhook"),

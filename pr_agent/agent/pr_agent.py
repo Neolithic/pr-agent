@@ -13,6 +13,7 @@ from starlette_context import context
 
 from pr_agent.agent.command_registry import COMMAND_SPECS
 from pr_agent.agent.request_policy import RequestOutcome, enforce_request_policy
+from pr_agent.algo.ai_handlers.ai_handler_factory import configured_ai_handler_name, create_configured_ai_handler
 from pr_agent.algo.ai_handlers.base_ai_handler import BaseAiHandler
 from pr_agent.algo.ai_handlers.litellm_ai_handler import LiteLLMAIHandler
 from pr_agent.algo.cli_args import CliArgs
@@ -344,8 +345,15 @@ async def _serialize_command_initialization(pr_url):
 
 
 class PRAgent:
-    def __init__(self, ai_handler: partial[BaseAiHandler,] = LiteLLMAIHandler):
-        self.ai_handler = ai_handler  # handler factory passed to each command when it is instantiated
+    def __init__(self, ai_handler: partial[BaseAiHandler,] | None = None):
+        # Handler factory passed to each command when it is instantiated. None resolves config.ai_handler
+        # at that moment, after the repository settings of the request have been applied.
+        self.ai_handler = ai_handler if ai_handler is not None else create_configured_ai_handler
+
+    def _uses_litellm_handler(self) -> bool:
+        if self.ai_handler is LiteLLMAIHandler:
+            return True
+        return self.ai_handler is create_configured_ai_handler and configured_ai_handler_name() == "litellm"
 
     async def _create_command(self, command_class, pr_url, **kwargs):
         """Offload eligible command setup while preserving its cancellation boundary."""
@@ -357,7 +365,7 @@ class PRAgent:
             return command_class(pr_url, ai_handler=self.ai_handler, **kwargs)
 
         async with _serialize_command_initialization(pr_url):
-            if self.ai_handler is not LiteLLMAIHandler:
+            if not self._uses_litellm_handler():
                 # Injected factories may require the calling event loop.
                 return command_class(pr_url, ai_handler=self.ai_handler, **kwargs)
 
